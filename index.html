@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🌦️ Weather App</title>
+  <style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #36cdc6, #46373c);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+    color: #222;
+    font-size: 2.2rem;
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+  }
+
+  .search-container {
+    display: flex;
+    margin-bottom: 30px;
+    border-radius: 15px;
+    overflow: hidden;
+    background: linear-gradient(145deg, #ffffff, #f0f0f0);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1), inset 0 0 8px #ffffff;
+  }
+
+  .search-container input {
+    padding: 14px 20px;
+    font-size: 1rem;
+    border: none;
+    outline: none;
+    width: 250px;
+    background: transparent;
+    color: #333;
+  }
+
+  .search-container button {
+    padding: 14px 22px;
+    background: linear-gradient(to right, #00b4d8, #0077b6);
+    color: white;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .search-container button:hover {
+    background: linear-gradient(to right, #0077b6, #023e8a);
+    box-shadow: 0 0 10px rgba(0,123,255,0.6);
+  }
+
+  .weather-card {
+    background: linear-gradient(145deg, #ffffff, #736ead);
+    border-radius: 5px;
+    box-shadow:
+      12px 12px 25px rgba(0, 0, 0, 0.2),
+      -5px -5px 15px rgba(255, 255, 255, 0.6);
+    padding: 35px;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    transform: perspective(1200px) rotateX(3deg);
+    transition: transform 0.5s ease, box-shadow 0.4s ease;
+  }
+
+  .weather-card:hover {
+    transform: perspective(1200px) rotateX(0deg) scale(1.03);
+    box-shadow:
+      0 10px 30px rgba(0, 0, 0, 0.2),
+      inset 0 0 20px rgba(255, 255, 255, 0.3);
+  }
+
+  .weather-icon {
+    font-size: 4.5rem;
+    margin: 25px 0;
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+  }
+
+  .weather-info {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: #444;
+    text-shadow: 0 1px 1px rgba(255,255,255,0.5);
+  }
+
+  .footer {
+    margin-top: 25px;
+    font-size: 0.85rem;
+    color: #666;
+  }
+
+  @media (max-width: 500px) {
+    body {
+      padding: 30px 15px;
+    }
+
+    .search-container {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .search-container input,
+    .search-container button {
+      width: 100%;
+      text-align: center;
+    }
+
+    .search-container input {
+      border-bottom: 1px solid #ccc;
+    }
+
+    .search-container button {
+      border-radius: 0 0 15px 15px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      text-align: center;
+    }
+
+    .weather-card {
+      padding: 25px;
+    }
+
+    .weather-icon {
+      font-size: 3.2rem;
+    }
+
+    .weather-info {
+      font-size: 1rem;
+    }
+  }
+</style>
+
+</head>
+<body>
+  <h1>🌤️ Weather Finder</h1>
+
+  <div class="search-container">
+    <input type="text" id="cityInput" placeholder="Enter city name..." />
+    <button onclick="getWeather()">🔍 Search</button>
+  </div>
+
+  <div class="weather-card" id="weatherCard">
+    <h2>🔎 Search for a city to see weather</h2>
+  </div>
+
+  <script>
+    const apiKey = "1e3e8f230b6064d27976e41163a82b77";
+    const weatherCard = document.getElementById("weatherCard");
+
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value.trim();
+      if (!city) {
+        alert("❗ Please enter a city name!");
+        return;
+      }
+
+      weatherCard.innerHTML = `<h2>⏳ Fetching weather for ${city}...</h2>`;
+
+      try {
+        const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`);
+        if (!res.ok) throw new Error("City not found");
+        const data = await res.json();
+        const emoji = getWeatherEmoji(data.weather[0].main);
+
+        weatherCard.innerHTML = `
+          <h2>📍 ${data.name}, ${data.sys.country}</h2>
+          <div class="weather-icon">${emoji}</div>
+          <div class="weather-info">
+            🌡️ Temp: <b>${data.main.temp}°C</b><br/>
+            🥵 Feels Like: <b>${data.main.feels_like}°C</b><br/>
+            💧 Humidity: <b>${data.main.humidity}%</b><br/>
+            💨 Wind: <b>${data.wind.speed} m/s</b><br/>
+            ☁️ Clouds: <b>${data.clouds.all}%</b><br/>
+            📈 Pressure: <b>${data.main.pressure} hPa</b><br/>
+            📖 Condition: <b>${data.weather[0].description}</b>
+          </div>
+          <div class="footer">Powered by Open Weather Map 🌐</div>
+        `;
+      } catch (error) {
+        weatherCard.innerHTML = `<h2>❌ Could not find "${city}". Try again!</h2>`;
+      }
+    }
+
+    function getWeatherEmoji(condition) {
+      switch (condition.toLowerCase()) {
+        case "clear": return "☀️";
+        case "clouds": return "☁️";
+        case "rain": return "🌧️";
+        case "drizzle": return "🌦️";
+        case "thunderstorm": return "⛈️";
+        case "snow": return "❄️";
+        case "mist":
+        case "fog":
+        case "haze": return "🌫️";
+        default: return "🌈";
+      }
+    }
+  </script>
+</body>
+</html>
